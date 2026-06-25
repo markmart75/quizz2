@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Детективы Земли: Викторина</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+        font-family: 'Segoe UI', -apple-system, sans-serif;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        min-height: 100vh;
+        color: #fff;
+        padding: 20px;
+    }
+    
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    /* HEADER */
+    .header {
+        text-align: center;
+        margin-bottom: 24px;
+    }
+    
+    .header h1 {
+        font-size: 32px;
+        font-weight: 800;
+        background: linear-gradient(90deg, #fbbf24, #f59e0b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 6px;
+    }
+    
+    .header p {
+        color: #94a3b8;
+        font-size: 14px;
+    }
+    
+    /* SCOREBOARD */
+    .scoreboard {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 16px;
+        margin-bottom: 24px;
+        align-items: center;
+    }
+    
+    .team {
+        padding: 16px;
+        border-radius: 16px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .team-1 {
+        background: linear-gradient(135deg, #dc2626, #991b1b);
+        box-shadow: 0 4px 20px rgba(220,38,38,0.3);
+    }
+    
+    .team-2 {
+        background: linear-gradient(135deg, #2563eb, #1e40af);
+        box-shadow: 0 4px 20px rgba(37,99,235,0.3);
+    }
+    
+    .team-name {
+        font-size: 14px;
+        font-weight: 600;
+        opacity: 0.9;
+        margin-bottom: 4px;
+    }
+    
+    .team-score {
+        font-size: 42px;
+        font-weight: 800;
+        line-height: 1;
+    }
+    
+    .team-label {
+        font-size: 11px;
+        opacity: 0.7;
+        margin-top: 4px;
+    }
+    
+    .vs {
+        font-size: 24px;
+        font-weight: 800;
+        color: #fbbf24;
+        text-align: center;
+    }
+    
+    /* SECTIONS */
+    .sections {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .section-btn {
+        padding: 10px 16px;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.15);
+        color: #cbd5e1;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+    
+    .section-btn:hover {
+        background: rgba(255,255,255,0.15);
+        color: white;
+    }
+    
+    .section-btn.active {
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        color: #1a1a2e;
+        border-color: #fbbf24;
+    }
+    
+    /* CARDS GRID */
+    .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    
+    .card {
+        perspective: 1000px;
+        height: 140px;
+        cursor: pointer;
+    }
+    
+    .card-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+    }
+    
+    .card.flipped .card-inner {
+        transform: rotateY(180deg);
+    }
+    
+    .card-front, .card-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+        text-align: center;
+    }
+    
+    .card-front {
+        background: linear-gradient(135deg, #334155, #1e293b);
+        border: 2px solid #475569;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    
+    .card-front:hover {
+        border-color: #fbbf24;
+        transform: translateY(-2px);
+    }
+    
+    .card-points {
+        font-size: 32px;
+        font-weight: 800;
+        color: #fbbf24;
+    }
+    
+    .card-label {
+        font-size: 11px;
+        color: #94a3b8;
+        margin-top: 4px;
+    }
+    
+    .card-back {
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        color: #1a1a2e;
+        transform: rotateY(180deg);
+        font-size: 12px;
+        font-weight: 600;
+        overflow-y: auto;
+    }
+    
+    .card.answered {
+        opacity: 0.4;
+        pointer-events: none;
+    }
+    
+    /* QUESTION MODAL */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.85);
+        z-index: 100;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        backdrop-filter: blur(8px);
+    }
+    
+    .modal-overlay.active {
+        display: flex;
+    }
+    
+    .modal {
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        border: 2px solid #fbbf24;
+        border-radius: 20px;
+        max-width: 700px;
+        width: 100%;
+        padding: 30px;
+        box-shadow: 0 20px 60px rgba(251,191,36,0.3);
+        position: relative;
+    }
+    
+    .modal-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: rgba(255,255,255,0.1);
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        color: white;
+        cursor: pointer;
+        font-size: 18px;
+    }
+    
+    .modal-section {
+        display: inline-block;
+        padding: 4px 12px;
+        background: rgba(251,191,36,0.2);
+        color: #fbbf24;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+    
+    .modal-points {
+        font-size: 14px;
+        color: #94a3b8;
+        margin-bottom: 16px;
+    }
+    
+    .modal-points strong {
+        color: #fbbf24;
+        font-size: 18px;
+    }
+    
+    .question-text {
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.5;
+        margin-bottom: 20px;
+        color: #f1f5f9;
+    }
+    
+    .answer-box {
+        background: rgba(251,191,36,0.1);
+        border: 2px dashed #fbbf24;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 20px;
+        display: none;
+    }
+    
+    .answer-box.visible {
+        display: block;
+        animation: fadeIn 0.4s;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .answer-label {
+        font-size: 11px;
+        color: #fbbf24;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+    }
+    
+    .answer-text {
+        font-size: 15px;
+        color: #f1f5f9;
+        line-height: 1.5;
+    }
+    
+    .modal-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+    
+    .btn {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        flex: 1;
+        min-width: 120px;
+    }
+    
+    .btn-show {
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        color: #1a1a2e;
+    }
+    
+    .btn-show:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(251,191,36,0.4);
+    }
+    
+    .btn-team-1 {
+        background: linear-gradient(135deg, #dc2626, #991b1b);
+        color: white;
+    }
+    
+    .btn-team-2 {
+        background: linear-gradient(135deg, #2563eb, #1e40af);
+        color: white;
+    }
+    
+    .btn-nobody {
+        background: rgba(255,255,255,0.1);
+        color: #cbd5e1;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    .btn-team-1:hover, .btn-team-2:hover {
+        transform: translateY(-2px);
+    }
+    
+    .btn-close {
+        background: rgba(255,255,255,0.05);
+        color: #94a3b8;
+        width: 100%;
+    }
+    
+    /* FINAL */
+    .final-modal {
+        text-align: center;
+    }
+    
+    .final-modal h2 {
+        font-size: 28px;
+        margin-bottom: 16px;
+        color: #fbbf24;
+    }
+    
+    .final-scores {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 20px;
+        align-items: center;
+        margin: 20px 0;
+    }
+    
+    .final-team {
+        padding: 20px;
+        border-radius: 16px;
+    }
+    
+    .final-team.winner {
+        box-shadow: 0 0 40px rgba(251,191,36,0.5);
+        border: 3px solid #fbbf24;
+    }
+    
+    .winner-badge {
+        font-size: 40px;
+        margin-bottom: 8px;
+    }
+    
+    .final-score {
+        font-size: 48px;
+        font-weight: 800;
+        margin: 8px 0;
+    }
+    
+    .btn-restart {
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        color: #1a1a2e;
+        padding: 14px 32px;
+        font-size: 16px;
+        border-radius: 12px;
+        margin-top: 16px;
+    }
+    
+    /* FOOTER */
+    .footer {
+        text-align: center;
+        padding: 16px;
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    .reset-btn {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.2);
+        color: white;
+        padding: 10px 16px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 12px;
+        z-index: 50;
+    }
+    
+    .reset-btn:hover {
+        background: rgba(255,255,255,0.2);
+    }
+    
+    @media (max-width: 600px) {
+        .header h1 { font-size: 24px; }
+        .team-score { font-size: 32px; }
+        .cards-grid { grid-template-columns: repeat(2, 1fr); }
+        .modal { padding: 20px; }
+        .question-text { font-size: 16px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- HEADER -->
+    <div class="header">
+        <h1>🔍 ДЕТЕКТИВЫ ЗЕМЛИ: ВИКТОРИНА</h1>
+        <p>Раскрываем тайны геодинамики · Командная игра</p>
+    </div>
+    
+    <!-- SCOREBOARD -->
+    <div class="scoreboard">
+        <div class="team team-1">
+            <div class="team-name">🔴 КОМАНДА 1</div>
+            <div class="team-score" id="score1">0</div>
+            <div class="team-label">очков</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="team team-2">
+            <div class="team-name">🔵 КОМАНДА 2</div>
+            <div class="team-score" id="score2">0</div>
+            <div class="team-label">очков</div>
+        </div>
+    </div>
+    
+    <!-- SECTIONS -->
+    <div class="sections" id="sections"></div>
+    
+    <!-- CARDS -->
+    <div class="cards-grid" id="cardsGrid"></div>
+    
+    <div class="footer">
+        <button class="btn" onclick="showFinal()" style="background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1a1a2e; padding: 12px 24px;">🏆 Завершить игру и узнать победителя</button>
+    </div>
+    
+</div>
+
+<!-- QUESTION MODAL -->
+<div class="modal-overlay" id="questionModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div class="modal-section" id="modalSection"></div>
+        <div class="modal-points">Стоимость вопроса: <strong id="modalPoints"></strong> очков</div>
+        <div class="question-text" id="questionText"></div>
+        <div class="answer-box" id="answerBox">
+            <div class="answer-label">✅ Правильный ответ</div>
+            <div class="answer-text" id="answerText"></div>
+        </div>
+        <div class="modal-buttons">
+            <button class="btn btn-show" id="showAnswerBtn" onclick="showAnswer()">👁 Показать ответ</button>
+        </div>
+        <div class="modal-buttons" id="scoringButtons" style="display: none;">
+            <button class="btn btn-team-1" onclick="scoreTeam(1)">🔴 Команда 1 ответила</button>
+            <button class="btn btn-team-2" onclick="scoreTeam(2)">🔵 Команда 2 ответила</button>
+            <button class="btn btn-nobody" onclick="scoreTeam(0)">Никто не ответил</button>
+        </div>
+        <button class="btn btn-close" onclick="closeModal()">Закрыть вопрос</button>
+    </div>
+</div>
+
+<!-- FINAL MODAL -->
+<div class="modal-overlay" id="finalModal">
+    <div class="modal final-modal">
+        <h2>🏆 ИТОГИ ИГРЫ</h2>
+        <div class="final-scores">
+            <div class="final-team team-1" id="finalTeam1">
+                <div class="winner-badge" id="badge1"></div>
+                <div class="team-name">КОМАНДА 1</div>
+                <div class="final-score" id="finalScore1">0</div>
+            </div>
+            <div class="vs">VS</div>
+            <div class="final-team team-2" id="finalTeam2">
+                <div class="winner-badge" id="badge2"></div>
+                <div class="team-name">КОМАНДА 2</div>
+                <div class="final-score" id="finalScore2">0</div>
+            </div>
+        </div>
+        <div id="winnerText" style="font-size: 18px; margin: 16px 0; color: #fbbf24; font-weight: 700;"></div>
+        <button class="btn btn-restart" onclick="restartGame()">🔄 Начать заново</button>
+        <button class="btn btn-close" onclick="closeFinal()" style="margin-top: 10px;">Закрыть</button>
+    </div>
+</div>
+
+<button class="reset-btn" onclick="restartGame()">🔄 Сброс</button>
+
+<script>
+// ВОПРОСЫ ПО РАЗДЕЛАМ (основаны на PDF "Эндогенные процессы. Тектоника")
+const questions = {
+    "🔍 Улики из прошлого": [
+        {
+            points: 10,
+            question: "Кто такие «фиксисты» в геологии?",
+            answer: "Геологи, которые считали, что континенты и океаны находятся на одном месте с момента образования Земли, а горы образуются только за счёт вертикальных движений земной коры."
+        },
+        {
+            points: 15,
+            question: "Кто такие «мобилисты» и чем их взгляды отличались от фиксистов?",
+            answer: "Мобилисты — сторонники теории горизонтальных движений. Они считали, что континенты перемещаются, а горы образуются при столкновении и сжатии блоков земной коры (литосферных плит)."
+        },
+        {
+            points: 10,
+            question: "До какого времени в геологии господствовала концепция фиксизма?",
+            answer: "До середины XX века."
+        },
+        {
+            points: 20,
+            question: "Какие два факта не могла объяснить теория фиксизма, что привело к её кризису?",
+            answer: "1) Геометрическое совпадение очертаний континентов (как пазл). 2) Одинаковые ископаемые организмы на материках, разделённых океанами, которые не могли преодолеть водные пространства."
+        }
+    ],
+    "🧭 Дело Вегенера": [
+        {
+            points: 10,
+            question: "Кто такой Альфред Вегенер и чем он знаменит?",
+            answer: "Немецкий учёный, который в начале XX века предложил теорию дрейфа континентов — идею о том, что материки перемещаются по поверхности Земли."
+        },
+        {
+            points: 15,
+            question: "Как назывался суперматерик, существовавший, по Вегенеру, в пермском периоде?",
+            answer: "Пангея."
+        },
+        {
+            points: 15,
+            question: "На какие два материка распалась Пангея в середине юрского периода?",
+            answer: "На Лавразию (северный) и Гондвану (южный)."
+        },
+        {
+            points: 20,
+            question: "Почему теорию Вегенера поначалу отвергли учёные?",
+            answer: "Потому что он не смог объяснить МЕХАНИЗМ движения континентов — что именно заставляет их перемещаться. Теория получила признание только в 1960-х годах после открытия спрединга океанического дна."
+        }
+    ],
+    "🌍 Анатомия Земли": [
+        {
+            points: 10,
+            question: "Что такое литосфера?",
+            answer: "Твёрдая оболочка Земли, включающая земную кору и над астеносферный слой верхней мантии."
+        },
+        {
+            points: 15,
+            question: "Что такое астеносфера и какова её роль в движении плит?",
+            answer: "Астеносфера — слой мантии на глубине 100-120 км под континентами и 30-40 км под океанами, обладающий повышенной пластичностью. Она работает как «смазка», по которой скользят литосферные плиты."
+        },
+        {
+            points: 15,
+            question: "Чем отличается строение земной коры под континентами и под океанами?",
+            answer: "Под континентами кора мощная (30-70 км) и трёхслойная (осадочный, гранитный, базальтовый). Под океанами — тонкая (6-10 км) и двухслойная (осадочный и базальтовый, без гранитного)."
+        },
+        {
+            points: 20,
+            question: "Какова средняя скорость движения литосферных плит?",
+            answer: "2-10 см в год — примерно с такой же скоростью растут ногти на руках человека."
+        }
+    ],
+    "🌊 Тайны океанов": [
+        {
+            points: 10,
+            question: "Что такое срединно-океанические хребты?",
+            answer: "Обширные подводные поднятия высотой в первые километры и шириной в сотни-тысячи километров, проходящие по оси океанов и объединённые в единую глобальную систему длиной в десятки тысяч километров."
+        },
+        {
+            points: 15,
+            question: "Что такое спрединг?",
+            answer: "Процесс раздвижения литосферных плит, сопровождающийся подъёмом вещества мантии, его излиянием на дно и формированием новой океанической коры в срединно-океанических хребтах."
+        },
+        {
+            points: 15,
+            question: "Что образуется в осевой части срединно-океанического хребта?",
+            answer: "Рифтовая долина — глубокая и узкая впадина, где земная кора расходится и изливается магма."
+        },
+        {
+            points: 20,
+            question: "Как образуются подводные горы в океанах — при сжатии или растяжении?",
+            answer: "При РАСТЯЖЕНИИ и расширении океанического дна в зонах спрединга срединно-океанических хребтов. Это ключевой парадокс, который важно запомнить!"
+        }
+    ],
+    "🏔️ Рождение гор": [
+        {
+            points: 15,
+            question: "Что такое субдукция?",
+            answer: "Процесс погружения океанической литосферной плиты под континентальную в зоне глубоководного желоба. Океаническая кора плавится в мантии и пополняет её вещество."
+        },
+        {
+            points: 15,
+            question: "Как образуются складчатые горы (например, Кавказ, Карпаты)?",
+            answer: "При горизонтальном сжатии горных пород, когда блоки земной коры сталкиваются, а «излишки» породы выжимаются вверх, образуя складки-антиклинали и синклинали."
+        },
+        {
+            points: 20,
+            question: "Чем отличаются антиклиналь и синклиналь?",
+            answer: "Антиклиналь — выпуклая складка (перегиб слоёв вниз, «гора»), синклиналь — вогнутая складка (перегиб слоёв вверх, «впадина»)."
+        },
+        {
+            points: 20,
+            question: "Как образуются континентальные горы — Гималаи, Альпы?",
+            answer: "При СЖАТИИ и столкновении континентальных литосферных плит. В отличие от подводных гор океанов, которые образуются при РАСТЯЖЕНИИ."
+        }
+    ],
+    "💎 Загадка Байкала": [
+        {
+            points: 15,
+            question: "Какая главная геологическая загадка связана с озером Байкал?",
+            answer: "Байкал находится в центре континента, где по теории мобилистов должно быть СЖАТИЕ (как в горах), но озеро образовалось в результате РАСТЯЖЕНИЯ земной коры — это рифтовая зона."
+        },
+        {
+            points: 15,
+            question: "Что такое рифт?",
+            answer: "Зона растяжения литосферы, выраженная в рельефе в виде узкой и глубокой рифтовой долины с очень крутыми бортами."
+        },
+        {
+            points: 20,
+            question: "Какие факты свидетельствуют о том, что Байкальская рифтовая зона активна и сегодня?",
+            answer: "До 2000 землетрясений в год и ежегодное углубление озера на 2-3 см. Это доказывает, что геологические процессы продолжаются прямо сейчас."
+        },
+        {
+            points: 25,
+            question: "Какие силы — вертикальные или горизонтальные — привели к образованию Байкальской впадины? В чём научная дискуссия?",
+            answer: "Это нерешённый вопрос геодинамики! Мобилисты считают, что Байкал — результат горизонтального растяжения (рифт, зарождающийся океан). Фиксисты объясняли его вертикальными опусканиями (грабеном). Современная наука склоняется к рифтовой теории, но дискуссия продолжается."
+        }
+    ]
+};
+
+// СОСТОЯНИЕ ИГРЫ
+let scores = { 1: 0, 2: 0 };
+let currentSection = Object.keys(questions)[0];
+let currentQuestion = null;
+let answeredQuestions = new Set();
+
+// ИНИЦИАЛИЗАЦИЯ
+function init() {
+    renderSections();
+    renderCards();
+}
+
+function renderSections() {
+    const container = document.getElementById('sections');
+    container.innerHTML = '';
+    Object.keys(questions).forEach(section => {
+        const btn = document.createElement('button');
+        btn.className = 'section-btn' + (section === currentSection ? ' active' : '');
+        btn.textContent = section;
+        btn.onclick = () => {
+            currentSection = section;
+            renderSections();
+            renderCards();
+        };
+        container.appendChild(btn);
+    });
+}
+
+function renderCards() {
+    const grid = document.getElementById('cardsGrid');
+    grid.innerHTML = '';
+    questions[currentSection].forEach((q, idx) => {
+        const cardId = `${currentSection}-${idx}`;
+        const isAnswered = answeredQuestions.has(cardId);
+        
+        const card = document.createElement('div');
+        card.className = 'card' + (isAnswered ? ' answered' : '');
+        card.innerHTML = `
+            <div class="card-inner">
+                <div class="card-front">
+                    <div class="card-points">${q.points}</div>
+                    <div class="card-label">${isAnswered ? '✓ Отвечено' : 'очков'}</div>
+                </div>
+                <div class="card-back">
+                    <div style="font-size: 11px; font-weight: 700;">ВОПРОС ${idx + 1}</div>
+                    <div style="margin-top: 4px; font-size: 10px;">${q.question.substring(0, 60)}...</div>
+                </div>
+            </div>
+        `;
+        
+        if (!isAnswered) {
+            card.onclick = () => openQuestion(idx);
+        }
+        
+        grid.appendChild(card);
+    });
+}
+
+function openQuestion(idx) {
+    currentQuestion = { section: currentSection, idx: idx, data: questions[currentSection][idx] };
+    
+    document.getElementById('modalSection').textContent = currentSection;
+    document.getElementById('modalPoints').textContent = currentQuestion.data.points;
+    document.getElementById('questionText').textContent = currentQuestion.data.question;
+    document.getElementById('answerText').textContent = currentQuestion.data.answer;
+    document.getElementById('answerBox').classList.remove('visible');
+    document.getElementById('showAnswerBtn').style.display = 'block';
+    document.getElementById('scoringButtons').style.display = 'none';
+    document.getElementById('questionModal').classList.add('active');
+}
+
+function showAnswer() {
+    document.getElementById('answerBox').classList.add('visible');
+    document.getElementById('showAnswerBtn').style.display = 'none';
+    document.getElementById('scoringButtons').style.display = 'flex';
+}
+
+function scoreTeam(team) {
+    if (team === 1 || team === 2) {
+        scores[team] += currentQuestion.data.points;
+        document.getElementById('score' + team).textContent = scores[team];
+        
+        // Анимация
+        const scoreEl = document.getElementById('score' + team);
+        scoreEl.style.transform = 'scale(1.3)';
+        setTimeout(() => scoreEl.style.transform = 'scale(1)', 300);
+    }
+    
+    // Отметить как отвеченный
+    const cardId = `${currentQuestion.section}-${currentQuestion.idx}`;
+    answeredQuestions.add(cardId);
+    
+    closeModal();
+    renderCards();
+}
+
+function closeModal() {
+    document.getElementById('questionModal').classList.remove('active');
+}
+
+function showFinal() {
+    document.getElementById('finalScore1').textContent = scores[1];
+    document.getElementById('finalScore2').textContent = scores[2];
+    
+    const team1El = document.getElementById('finalTeam1');
+    const team2El = document.getElementById('finalTeam2');
+    const badge1 = document.getElementById('badge1');
+    const badge2 = document.getElementById('badge2');
+    const winnerText = document.getElementById('winnerText');
+    
+    team1El.classList.remove('winner');
+    team2El.classList.remove('winner');
+    badge1.textContent = '';
+    badge2.textContent = '';
+    
+    if (scores[1] > scores[2]) {
+        team1El.classList.add('winner');
+        badge1.textContent = '👑';
+        winnerText.textContent = '🏆 ПОБЕДИЛА КОМАНДА 1!';
+    } else if (scores[2] > scores[1]) {
+        team2El.classList.add('winner');
+        badge2.textContent = '👑';
+        winnerText.textContent = '🏆 ПОБЕДИЛА КОМАНДА 2!';
+    } else {
+        winnerText.textContent = '🤝 НИЧЬЯ! Обе команды — настоящие детективы Земли!';
+    }
+    
+    document.getElementById('finalModal').classList.add('active');
+}
+
+function closeFinal() {
+    document.getElementById('finalModal').classList.remove('active');
+}
+
+function restartGame() {
+    scores = { 1: 0, 2: 0 };
+    answeredQuestions.clear();
+    document.getElementById('score1').textContent = '0';
+    document.getElementById('score2').textContent = '0';
+    closeFinal();
+    closeModal();
+    renderCards();
+}
+
+// Запуск
+init();
+</script>
+
+</body>
+</html>
